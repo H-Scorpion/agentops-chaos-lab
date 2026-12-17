@@ -17,8 +17,8 @@ const MODEL_PRICING_PER_1M: Record<string, { in: number; out: number }> = {
   "gemini-3.5-flash-lite": { in: 0.1, out: 0.4 },
   "gemini-3.5-flash": { in: 0.35, out: 1.5 },
   "gemini-2.5-pro": { in: 1.25, out: 10.0 },
-  "meta-llama/llama-3.3-70b-instruct:free": { in: 0.12, out: 0.3 },
-  "mistralai/mistral-small-3.1-24b-instruct:free": { in: 0.08, out: 0.2 },
+  "nvidia/nemotron-3.5-super-vl:free": { in: 0.15, out: 0.6 },
+  "google/gemma-4-26b-a4b-it:free": { in: 0.08, out: 0.25 },
 };
 
 export function estimateCostUsd(
@@ -53,9 +53,9 @@ export function resolveModel(
       tier === "flagship"
         ? (process.env.OPENROUTER_MODEL_FLAGSHIP ||
             process.env.OPENROUTER_MODEL_OPEN_WEIGHT ||
-            "meta-llama/llama-3.3-70b-instruct:free").trim()
+            "nvidia/nemotron-3.5-super-vl:free").trim()
         : (process.env.OPENROUTER_MODEL_FAST ||
-            "mistralai/mistral-small-3.1-24b-instruct:free").trim();
+            "google/gemma-4-26b-a4b-it:free").trim();
     const rate = MODEL_PRICING_PER_1M[modelId] ?? { in: 0.12, out: 0.3 };
     return {
       model: openrouter.chatModel(modelId),

@@ -312,7 +312,7 @@ export function XRayPanel({
               >
                 <option value="gemini">Google Gemini (Fast + Flagship)</option>
                 <option value="openrouter">
-                  OpenRouter Open-Weight (Llama 3.3 70B)
+                  OpenRouter Open-Weight (Nemotron 3.5 + Gemma 4 26B)
                 </option>
               </select>
             </div>
