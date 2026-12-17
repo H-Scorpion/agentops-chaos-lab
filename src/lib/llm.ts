@@ -54,8 +54,8 @@ export function resolveModel(
         ? (process.env.OPENROUTER_MODEL_FLAGSHIP ||
             process.env.OPENROUTER_MODEL_OPEN_WEIGHT ||
             "meta-llama/llama-3.3-70b-instruct:free").trim()
-        : (process.env.OPENROUTER_MODEL_OPEN_WEIGHT ||
-            "meta-llama/llama-3.3-70b-instruct:free").trim();
+        : (process.env.OPENROUTER_MODEL_FAST ||
+            "mistralai/mistral-small-3.1-24b-instruct:free").trim();
     const rate = MODEL_PRICING_PER_1M[modelId] ?? { in: 0.12, out: 0.3 };
     return {
       model: openrouter.chatModel(modelId),

@@ -227,9 +227,23 @@ export function XRayPanel({
               </span>
             ))
           )}
-          <span className="ml-auto font-mono text-[10px] text-[#9d95bb]">
-            {chaos.provider}
-          </span>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              onChangeChaos({
+                provider: chaos.provider === "gemini" ? "openrouter" : "gemini",
+              })
+            }
+            title="Click to switch between Google Gemini 3.5 and OpenRouter Open-Weight models"
+            className={`ml-auto rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold transition disabled:opacity-50 ${
+              chaos.provider === "openrouter"
+                ? "border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                : "border-[#312a4a] bg-[#161322] text-[#c5bcff] hover:border-[#7c6df0]"
+            }`}
+          >
+            {chaos.provider === "openrouter" ? "Open-Weight (OR)" : "Gemini 3.5"}
+          </button>
         </div>
 
         {tab === "controls" ? (
