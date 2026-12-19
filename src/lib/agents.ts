@@ -3,6 +3,7 @@ import { generateText, Output, stepCountIs, tool } from "ai";
 import { z } from "zod";
 import { estimateCostUsd, resolveModel, type ModelTier } from "./llm";
 import { createMcpRuntimeSession } from "./mcp";
+import { generateStructuredSafe } from "./sentry-agent-guard";
 import {
   PERSONAS,
   type ChatRequest,
@@ -28,43 +29,6 @@ const JudgeSchema = z.object({
 function clamp01(val: number, fallback: number): number {
   if (typeof val !== "number" || Number.isNaN(val)) return fallback;
   return Math.max(0, Math.min(1, Number(val.toFixed(4))));
-}
-
-function extractJsonObject(raw: string): unknown {
-  const trimmed = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  const first = trimmed.indexOf("{");
-  const last = trimmed.lastIndexOf("}");
-  const slice = first >= 0 && last > first ? trimmed.slice(first, last + 1) : trimmed;
-  return JSON.parse(slice);
-}
-
-async function generateStructuredSafe<T>(params: {
-  schema: z.ZodType<T>;
-  primary: () => Promise<{ output: T; usage: { inputTokens?: number; outputTokens?: number } }>;
-  jsonFallback: () => Promise<{ text: string; usage: { inputTokens?: number; outputTokens?: number } }>;
-  defaultValue: T;
-}): Promise<{ output: T; inputTokens: number; outputTokens: number }> {
-  try {
-    const res = await params.primary();
-    return {
-      output: res.output,
-      inputTokens: res.usage.inputTokens ?? 0,
-      outputTokens: res.usage.outputTokens ?? 0,
-    };
-  } catch (err) {
-    Sentry.captureException(err, { tags: { recovery: "json_text_fallback" } });
-    try {
-      const fb = await params.jsonFallback();
-      const parsed = params.schema.parse(extractJsonObject(fb.text));
-      return {
-        output: parsed,
-        inputTokens: fb.usage.inputTokens ?? 0,
-        outputTokens: fb.usage.outputTokens ?? 0,
-      };
-    } catch {
-      return { output: params.defaultValue, inputTokens: 0, outputTokens: 0 };
-    }
-  }
 }
 
 async function generateWithFallback<T>(
@@ -116,6 +80,7 @@ export async function runChaosAgentPipeline(
     : ("faq" as const);
   const triageOut = await generateStructuredSafe({
     schema: TriageSchema,
+    skipStrictSchema: triageModel.providerName === "openrouter",
     primary: () =>
       generateText({
         model: triageModel.model,
@@ -467,6 +432,7 @@ export async function runChaosAgentPipeline(
           // token usage + structured evaluation answers attach directly to this gen_ai.decide span.
           const judgeOut = await generateStructuredSafe({
             schema: JudgeSchema,
+            skipStrictSchema: judgeModel.providerName === "openrouter",
             primary: () =>
               generateText({
                 model: judgeModel.model,
